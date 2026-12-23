@@ -83,7 +83,9 @@ func build(root *os.Root, all bool, out io.Writer, progress func(int, int)) (*ma
 	}
 	sink := &counter{w: out}
 	zw := zip.NewWriter(sink)
-	compressor, err := flate.NewWriter(io.Discard, flate.BestSpeed)
+	// Level 3 retains short-range matches between nearby tool output fields
+	// that are too small to be isolated as separate long spans.
+	compressor, err := flate.NewWriter(io.Discard, 3)
 	if err != nil {
 		return nil, 0, err
 	}

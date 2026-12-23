@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
-const usage = `TurnCrate 0.1.0   •   Local archives for AI coding sessions
+const version = "0.1.1"
+const usage = `TurnCrate ` + version + `   •   Local archives for AI coding sessions
 
   turncrate scan    [-all] [-json] [-report FILE.html] FOLDER
   turncrate pack    [-all] [-json] [-report FILE.html] -out FILE.zip FOLDER

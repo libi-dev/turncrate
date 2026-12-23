@@ -60,17 +60,20 @@ Copy one path from `find` or `list` for a selective restore. Use forward slashes
 
 ## When does it help?
 
-A screenshot saved repeatedly with a different timestamp can still have the same encoded bytes. TurnCrate isolates long runs of base64-like characters, splits them into blocks of up to 1 MiB and reuses exact matches across the whole archive. This works on a single huge line, including incomplete JSON. Long strings are a clue, not proof of an image.
+A screenshot saved repeatedly with a different timestamp can still have the same encoded bytes. TurnCrate isolates long runs of base64-like characters, splits them into blocks of up to 1 MiB and reuses exact matches across the whole archive. This works on a single huge line, including incomplete JSON. Long strings can also be plain text or other attachments.
 
-Here are three synthetic workloads measured on Windows. Each uses four JSONL files with six messages each. The first two contain 1 MiB of base64 per message. The comparison uses Python ZIP Deflate at level 6. Sizes are bytes.
+Here are four synthetic workloads measured on Windows with v0.1.1. The first three use four JSONL files with six messages each. The first two contain 1 MiB of base64 per message. The comparison uses Python ZIP Deflate at level 6. Sizes are bytes.
 
 | Input | Original | Ordinary ZIP | TurnCrate | Restored bytes |
 | --- | ---: | ---: | ---: | :---: |
-| Same payload 24 times | 25,167,230 | 19,064,749 | **797,906** | Match |
-| 24 unique payloads | 25,167,230 | 19,064,341 | **18,944,240** | Match |
-| Tiny text messages | 590 | **594** | 1,674 | Match |
+| Same payload 24 times | 25,167,230 | 19,064,749 | **798,846** | Match |
+| 24 unique payloads | 25,167,230 | 19,064,341 | **18,969,531** | Match |
+| Tiny text messages | 590 | **594** | 1,616 | Match |
+| Paired 4 KiB fields in one log | 236,978,176 | 90,811,316 | **90,228,217** | Match |
 
 The first case deliberately favors deduplication. Real screenshots often differ. For small, text-only backups a plain ZIP may be simpler and smaller. Run `scan` on your own data before deciding. The screenshot above uses illustrative data separate from this benchmark.
+
+**What if the same tool output appears twice in a message?** In the last case, each record pairs two copies of a random 4 KiB value. These are below the 8 KiB threshold for separating long strings. Deflate can still compress nearby repeats. Switching from its fastest setting in v0.1.0 to level 3 in v0.1.1 took this archive from 158.1 MiB to 86.0 MiB, with more CPU work. The report counts this saving under compression.
 
 ## What gets saved?
 
@@ -93,6 +96,8 @@ python3 tools/benchmark.py ./turncrate
 ```
 
 On Windows, use `python tools/benchmark.py .\turncrate.exe`. All command flags go before the input path. Run `./turncrate help` for the full list.
+
+To reproduce the 226 MiB case, run `python3 tools/paired_fields.py ./turncrate` with about 700 MiB of temporary space available. The script also searches for a phrase at the very end and verifies a selective restore.
 
 [Report a bug](https://github.com/libi-dev/turncrate/issues) with your OS, version and a synthetic example. Please leave real session data out of issues. If TurnCrate helps you keep a conversation you care about, a GitHub star helps others find it.
 

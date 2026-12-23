@@ -4,9 +4,11 @@ import (
 	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
@@ -79,6 +81,26 @@ func TestRoundTrip(t *testing.T) {
 	check(t, err)
 	if len(files) != 1 {
 		t.Fatal("unexpected selective restore")
+	}
+}
+
+func TestPairedToolOutputs(t *testing.T) {
+	src, path, _ := paths(t)
+	rng := rand.New(rand.NewSource(300))
+	data := make([]byte, 3072)
+	var lines bytes.Buffer
+	for i := 0; i < 128; i++ {
+		_, err := rng.Read(data)
+		check(t, err)
+		field := base64.StdEncoding.EncodeToString(data)
+		fmt.Fprintf(&lines, "{\"content\":\"%s\",\"result\":\"%s\"}\n", field, field)
+	}
+	write(t, filepath.Join(src, "paired.jsonl"), lines.Bytes())
+	m, size, err := create(src, path, false, nil)
+	check(t, err)
+	// All runs are below 8 KiB. This saving must come from Deflate.
+	if m.Files[0].Large != 0 || m.Files[0].Repeated != 0 || size >= int64(lines.Len()/2) {
+		t.Fatalf("paired output compression regressed: %+v", m.totals(size))
 	}
 }
 
