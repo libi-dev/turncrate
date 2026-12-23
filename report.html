@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-e851384e015ee4f01c6b3dea853133df'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>TurnCrate · Session storage</title>
+<style>
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{background:#f4f6f6;color:#152f39;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:transparent}svg{flex:none;display:block}.wrap{width:min(1160px,92%);margin:auto}.row,header,.bar,.legend,.brand,.mode,.tools,.find,.seg,.data,.meter,.foot{display:flex;align-items:center}.row,header,.tools,.foot{justify-content:space-between;gap:14px}.mast{background:white;border-bottom:1px solid #dce4e5}header{height:70px}.brand{gap:11px;font-size:23px;letter-spacing:-1.1px;font-weight:750}.brand small{font-weight:500;font-size:11px;letter-spacing:.2px;color:#60747a;background:#f2f6f6;border-radius:5px;padding:3px 6px}.mode{color:#32645f;font-size:13px;gap:8px}.mode i{background:#1d9f87;height:7px;width:7px;border-radius:50%}.mode button,.more{border:1px solid #d4dee0;border-radius:8px;background:white;color:#334d57;display:inline-flex;align-items:center;gap:7px;height:35px;padding:0 12px;font-weight:550;margin-left:14px}.mode button:hover,.more:hover{background:#edf6f4}main{padding:29px 0}.top{margin-bottom:22px}h1{font-size:32px;letter-spacing:-1.35px;line-height:1.32}.sub{margin-top:4px;font-size:14px;color:#60757f}#badge{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;background:#e1edeb;color:#24675c;padding:6px 12px;border-radius:20px}.hero{background:#112f39;color:white;border-radius:18px;display:grid;grid-template-columns:36% 1fr;gap:28px;padding:29px 34px;position:relative;overflow:hidden;box-shadow:0 3px 6px #112f390b}.hero:before{position:absolute;content:"";width:300px;height:260px;top:-140px;right:-92px;background:radial-gradient(circle,#30757360 1.4px,transparent 1.7px) 0 0/13px 13px;transform:rotate(-15deg)}.hero>div{position:relative}.total{border-right:1px solid #33505a;padding:2px 15px 2px 0}.cap{font-size:13px;font-weight:500;color:#c7d9de}.big{font-size:44px;line-height:1.3;font-weight:650;letter-spacing:-1.8px;margin:6px 0 12px}.big small{font-size:24px;font-weight:500;color:#c7d9de;margin-left:9px;letter-spacing:-.5px}.save{font-size:13px;color:#69e2c7;font-weight:550;display:flex;align-items:center;gap:6px}.graph{padding:4px 0 0 10px}.graph .row{font-weight:600}.bar{position:relative;margin:18px 0 17px;height:21px;width:100%;border-radius:6px;overflow:hidden;background:#32505b;gap:3px}.bar div{height:100%}.legend{gap:30px}.legend>div{flex:1}.legend b{display:block;color:#fff;font-size:18px;letter-spacing:-.3px;margin-top:4px;font-weight:600}.legend span{font-size:12px;color:#c7d9de;display:flex;align-items:center;gap:7px}.dot{height:9px;width:9px;display:inline-block;border-radius:3px;background:var(--c)}.hint{color:#506972;background:#e8efef;border-radius:9px;font-size:13px;margin-top:14px;padding:10px 15px;display:flex;gap:10px;align-items:center}.hint strong{font-weight:600;color:#245b56}.hint button{padding:0;text-decoration:underline;text-underline-offset:2px}.card{background:white;margin-top:22px;border:1px solid #dbe3e4;border-radius:15px;overflow:hidden}.tools{padding:19px 23px}.tools h2{font-size:19px;letter-spacing:-.6px;display:flex;align-items:center;gap:9px}.tools h2 span{color:#4d656e;background:#eff3f4;font-size:12px;letter-spacing:0;border-radius:6px;padding:1px 7px}.find{border:1px solid #d3dee1;height:37px;gap:8px;padding:0 11px;border-radius:8px;color:#6b828a;font-size:13px}.find input{background:none;outline:0;border:none;min-width:0;width:175px}.find:focus-within{outline:2px solid #3eae9a}.seg{border-radius:8px;padding:3px;background:#edf2f2}.seg button{padding:5px 10px;font-weight:550;font-size:12px;color:#506872}.seg [aria-pressed=true]{color:#0e6058;background:white;border-radius:6px;box-shadow:0 1px 3px #12333d25}.spacer{flex:1}.data{border-top:1px solid #ecf0f1;padding:13px 23px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(150px,.83fr) minmax(90px,.38fr) minmax(92px,.38fr);gap:28px}.head{font-size:11px;color:#5c717a;font-weight:600;background:#f8fafa;padding:10px 23px;text-transform:uppercase;letter-spacing:.55px}.head button{font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;text-align:left}.head button:hover{color:#008574}.head button[aria-pressed=true]{color:#007966}.data>:nth-child(n+3){text-align:right}.file{display:flex;align-items:center;gap:13px;min-width:0}.file svg{color:#197c73}.file>div{min-width:0}.file b,.file small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file b{font-size:13px;letter-spacing:-.1px;font-weight:600}.file small{font-size:12px;color:#7b8c93}.meter{font-size:13px;gap:14px}.meter b{font-weight:550;width:83px;white-space:nowrap}.track{background:#eaf1f1;border-radius:5px;height:7px;flex:1;overflow:hidden}.track i{display:block;background:#269c8e;height:100%;border-radius:5px}.number{font-size:13px;color:#405c66}.foot{font-size:12px;color:#607780;padding:13px 23px;border-top:1px solid #e5ecee}.more{height:31px;margin-left:6px;padding:0 10px}.more:disabled{opacity:.4;cursor:default}dialog{color:inherit;border:1px solid #cddcdd;border-radius:15px;padding:24px;width:min(480px,92vw);line-height:1.6}dialog h2{font-size:19px}dialog p{margin-top:13px}dialog::backdrop{background:#19343f70}dialog a{color:#087868}#empty{padding:32px;text-align:center;color:#6c8086}#empty[hidden]{display:none}.fine{margin:14px auto;text-align:center;color:#687c84;font-size:12px}
+@media(max-width:900px){.hero{padding:22px;gap:16px}.legend{gap:15px}.legend span{font-size:11px}.big{font-size:36px}.data{gap:14px;padding:12px 15px}.tools{flex-wrap:wrap;padding:15px}.track{display:none}.data{grid-template-columns:minmax(0,1fr) 96px 96px 90px}.meter{justify-content:end}.meter b{text-align:right}.head>:nth-child(2){text-align:right}}
+@media(max-width:680px){.wrap{width:94%}header{height:60px}.brand{font-size:20px;gap:8px}.mode span,.mode i,.brand small{display:none}h1{font-size:24px}.top{margin-bottom:15px}#badge{font-size:10px;padding:5px 8px}.sub{font-size:12px}.hero{display:block;padding:18px 17px}.total{border-right:0;border-bottom:1px solid #32535d;padding:0 0 13px}.graph{padding:14px 0 0}.legend{gap:7px;align-items:flex-start}.legend b{font-size:13px}.legend span{font-size:10px;gap:4px}.bar{margin:12px 0}.big{margin:2px 0}.data{grid-template-columns:minmax(0,1fr) 78px 78px;gap:6px;padding:10px}.data>:nth-child(4){display:none}.file{gap:7px}.file svg{width:18px}.file b,.meter,.number{font-size:11px}.file small,.head{font-size:10px}.tools{gap:10px}.tools h2{font-size:17px}.find{width:100%}.find input{flex:1}.seg button{padding:4px 8px}.foot{padding:12px}.hint{font-size:12px}.tools .spacer{display:none}main{padding:20px 0}}
+</style></head>
+<body>
+<div class="mast"><header class="wrap">
+<div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#102f39"/><path fill="#6fe0c7" d="m6 12 12-6 12 6-12 6z"/><path fill="#2bb19d" d="m6 15 10.6 5.4v10L6 25z"/><path fill="#98ecda" d="m19.4 20.4L30 15v10l-10.6 5.4z"/></svg>TurnCrate <small>v0.1</small></div>
+<div class="mode"><i></i><a href="index.html" style="color:#086758;font-size:14px">Back to demo</a><button id="help">How to read this</button></div>
+</header></div>
+<main class="wrap">
+<div class="row top"><div><h1>Session storage</h1><p class="sub" id="subtitle"></p></div><span id="badge"></span></div>
+<section class="hero">
+<div class="total"><div class="cap" id="label"></div><div id="size" class="big"></div><div id="save" class="save"></div></div>
+<div class="graph"><div class="row"><span class="cap">Selected files</span><span id="raw"></span></div>
+<div class="bar" id="bar"></div><div class="legend" id="keys"></div></div>
+</section>
+<div class="hint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#237b72" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/></svg><span id="scope"></span></div>
+<section class="card">
+<div class="tools"><h2>File breakdown <span id="count"></span></h2><div class="spacer"></div>
+<div class="seg" id="filters"><button data-filter="all" aria-pressed="true">All files</button><button data-filter="repeated">Repeated blocks</button><button data-filter="large">Long strings</button></div>
+<label class="find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" placeholder="Filter by file or folder" aria-label="Filter by file or folder" autocomplete="off"></label></div>
+<div class="data head"><button data-sort="path">File</button><button data-sort="bytes">Size</button><button data-sort="repeated">Repeated</button><button data-sort="large">Long strings</button></div>
+<div id="files"></div><p id="empty" hidden>No matching files</p>
+<div class="foot"><span id="range"></span><div><button class="more" id="prev">Previous</button><button class="more" id="next">Next</button></div></div>
+</section><p class="fine">This sample uses illustrative data. Keep real reports private.</p>
+</main>
+<dialog id="guide"><div class="row"><h2>Reading this report</h2><button class="more" id="close">Close</button></div>
+<p><b>Archive size</b> includes the compressed blocks, file index and ZIP overhead. Scan measures a compression pass without saving an archive. Pack checks the written copy. Small archives can be larger than the originals.</p>
+<p><b>Repeated</b> counts each byte in blocks already seen earlier in scan order. Only the first copy is stored. Identical chunks can occur inside or across files.</p>
+<p><b>Long strings</b> counts runs of 8 KiB or more using a base64-like alphabet. These may be images, other attachments, or ordinary text. This measure overlaps with repeats.</p>
+<p><b>Excluded files</b> are outside the selection. The scan skips links, special files and .git entries. Unchanged originals still use disk space.</p></dialog>
+<script id="payload" type="application/json" nonce="e851384e015ee4f01c6b3dea853133df">{"all":false,"mode":"demo","rows":[{"path":"2026/12/17/rollout-10-45-design.jsonl","bytes":509607936,"repeated":390070272,"large":463470592},{"path":"2026/12/17/rollout-09-20-checkout.jsonl","bytes":333447168,"repeated":220200960,"large":241172480},{"path":"2026/12/16/rollout-15-08-search.jsonl","bytes":227540992,"repeated":150994944,"large":154140672},{"path":"2026/12/16/rollout-14-15-render.jsonl","bytes":201326592,"repeated":0,"large":159383552},{"path":"2026/12/15/rollout-16-03-fixtures.jsonl","bytes":92274688,"repeated":29360128,"large":31457280},{"path":"2026/12/15/rollout-11-32-checks.jsonl","bytes":67108864,"repeated":0,"large":0},{"path":"2026/12/14/rollout-11-14-settings.jsonl","bytes":50331648,"repeated":0,"large":2097152},{"path":"2026/12/13/rollout-22-12-profile.jsonl","bytes":34603008,"repeated":0,"large":0}],"totals":{"files":8,"source_bytes":1516240896,"archive_bytes":483393536,"repeated_block_bytes":790626304,"long_span_bytes":1051721728,"excluded_bytes":109051904,"excluded_files":11,"skipped":0}}</script>
+<script nonce="e851384e015ee4f01c6b3dea853133df">
+'use strict';
+const $=id=>document.getElementById(id);
+const {mode,totals:t,rows,all}=JSON.parse($('payload').textContent);
+const raw=t.source_bytes, packed=t.archive_bytes, repeated=t.repeated_block_bytes;
+const node=(tag,cls='',s='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=s;return el};
+const size=n=>{let i=0;while(n>=1024&&i<4){n/=1024;i++}return (+n.toFixed(n<10?2:1))+' '+['B','KiB','MiB','GiB','TiB'][i]};
+$('badge').textContent=mode==='demo'?'Illustrative data':mode==='pack'?'Archive verified':'Read-only scan';
+$('label').textContent=mode==='pack'?'Verified archive':'Projected archive';
+$('subtitle').textContent=t.files+' selected '+(t.files===1?'file':'files')+'  ·  '+(all?'All regular files':'JSONL only');
+const parts=size(packed).split(' ');$('size').append(parts[0],node('small','',parts[1]));
+$('raw').textContent=size(raw);
+$('save').textContent=raw===0?'No source bytes':(100*Math.abs(raw-packed)/raw).toFixed(1)+'% '+(raw>=packed?'smaller':'larger')+' than selected files';
+const sections=[['Stored',packed,'#64dabe'],['Deduplicated',repeated,'#fbba76'],['Compression',raw-repeated-packed,'#8caffc']];
+if(sections[2][1]<0){sections[0][1]=raw-repeated;sections[0][0]='Unique';sections.pop()}
+for (const [label,n,c] of sections){
+ const piece=node('div');piece.style.background=c;piece.style.flex=String(n);$('bar').append(piece);
+ const block=node('div'),key=node('span'),dot=node('i','dot');dot.style.setProperty('--c',c);key.append(dot,label);block.append(key,node('b','',size(n)));$('keys').append(block)
+}
+$('scope').append(node('strong','',size(t.excluded_bytes)+' outside selection. '),t.excluded_files+' other files excluded. '+t.skipped+' linked, special or .git entries skipped.');
+const icon='<svg width="23" height="26" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path fill="#e2f4ef" d="M4 1h10l7 7v17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z"/><path d="M14 1v7h7M6 13h10M6 17h10M6 21h6"/></svg>';
+let by='bytes',descending=true,filter='all',page=0;
+const maximum=Math.max(1,...rows.slice(0,1).map(f=>f.bytes));
+const sorts=document.querySelectorAll('[data-sort]');
+for(const b of sorts)b.dataset.label=b.textContent;
+function draw(){
+ const q=$('search').value.trim().toLowerCase(),list=rows.filter(f=>f.path.toLowerCase().includes(q)&&(filter==='all'||f[filter]>0));
+ list.sort((a,b)=>(by==='path'?a.path.localeCompare(b.path):a[by]-b[by])*(descending?-1:1));
+ for(const b of sorts){const active=b.dataset.sort===by;b.textContent=b.dataset.label+(active?(descending?' ↓':' ↑'):'');b.setAttribute('aria-pressed',String(active))}
+ const start=page*25,end=Math.min(start+25,list.length);$('files').replaceChildren();
+ for(const f of list.slice(start,end)){
+  const item=node('div','data'),identity=node('div','file'),title=node('div'),path=f.path.split('/');
+  identity.innerHTML=icon;title.append(node('b','',path.pop()),node('small','',path.join('/')||'Top level'));identity.append(title);identity.title=f.path;
+  const meter=node('div','meter'),track=node('div','track'),width=node('i');width.style.width=(100*f.bytes/maximum)+'%';track.append(width);meter.append(node('b','',size(f.bytes)),track);
+  item.append(identity,meter,node('span','number',size(f.repeated)),node('span','number',size(f.large)));$('files').append(item)
+ }
+ $('count').textContent=list.length;$('empty').hidden=list.length!==0;
+ $('range').textContent=list.length?(start+1)+'–'+end+' of '+list.length:'0 files';
+ $('prev').disabled=page===0;$('next').disabled=end>=list.length
+}
+for(const b of sorts)b.onclick=()=>{descending=by===b.dataset.sort?!descending:b.dataset.sort!=='path';by=b.dataset.sort;page=0;draw()};
+for(const b of $('filters').children)b.onclick=()=>{filter=b.dataset.filter;for(const other of $('filters').children)other.setAttribute('aria-pressed',String(other===b));page=0;draw()};
+$('search').oninput=()=>{page=0;draw()};$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
+$('help').onclick=()=>$('guide').showModal();$('close').onclick=()=>$('guide').close();draw();
+</script></body></html>
