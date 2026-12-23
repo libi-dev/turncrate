@@ -1,0 +1,11 @@
+/turncrate
+/turncrate.exe
+*.zip
+*.test
+*.html
+!report.html
+*.out
+.DS_Store
+/dist/
+*.jsonl
+*.partial
