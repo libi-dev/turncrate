@@ -25,4 +25,7 @@ jobs:
       - run: go test -cover ./...
       - run: go build -trimpath .
       - if: runner.os == 'Linux'
-        run: python3 tools/benchmark.py ./turncrate
+        run: |
+          python3 tools/codex_demo.py ./turncrate --write web/codex-demo.zip
+          GOOS=js GOARCH=wasm go build -trimpath -o web/turncrate.wasm .
+          python3 tools/benchmark.py ./turncrate

@@ -48,16 +48,16 @@ func openArchive(name string) (*archive, error) {
 		return nil, err
 	}
 	a := &archive{reader: zr, blocks: map[string]*zip.File{}, size: st.Size()}
-	if err := a.validate(); err != nil {
+	if err := a.validate(zr.File); err != nil {
 		a.close()
 		return nil, err
 	}
 	return a, nil
 }
 
-func (a *archive) validate() error {
+func (a *archive) validate(files []*zip.File) error {
 	var index *zip.File
-	for _, f := range a.reader.File {
+	for _, f := range files {
 		if !f.Mode().IsRegular() {
 			return fmt.Errorf("invalid member %q", f.Name)
 		}

@@ -1,12 +1,20 @@
 # TurnCrate
 
-**Archive Claude Code and Codex sessions. Find a conversation months later by a phrase or session ID.**
+**Search your Codex CLI and Claude Code backups by phrase or session ID. Restore just the transcript you need.**
 
 When a coding agent saves the same screenshot in a log over and over, a single session can outgrow the project. TurnCrate measures what a backup would take, stores identical blocks once across files and checks every restored byte. One offline CLI. No account, telemetry or runtime dependencies.
 
-[**Download for Windows, macOS or Linux**](https://github.com/libi-dev/turncrate/releases/latest) · [Try the offline demo](https://github.com/libi-dev/turncrate/releases/latest/download/turncrate-demo.html) · [See the benchmark](#when-does-it-help) · [Archive format](docs/format.md)
+[**Download the CLI**](https://github.com/libi-dev/turncrate/releases/latest) · [Codex CLI tutorial](docs/codex-cli.md) · [Offline sample report](https://github.com/libi-dev/turncrate/releases/latest/download/turncrate-demo.html) · [Benchmarks](#when-does-it-help) · [Archive format](docs/format.md)
 
-![Offline TurnCrate report showing an illustrative size estimate, repeated blocks and a searchable list of files](docs/preview.png)
+## Try it with Codex CLI
+
+You remember fixing HTTP 429 responses, but the filenames only give you dates and IDs. Search for `Retry-After` to pick one session out of three, then download the verified JSONL file.
+
+[**Try the interactive demo →**](https://libi-dev.github.io/turncrate/codex/) · [Follow the terminal walkthrough](docs/codex-cli.md)
+
+[![Interactive Codex CLI demo showing a search for Retry-After and the matching transcript](docs/codex-preview.png)](https://libi-dev.github.io/turncrate/codex/)
+
+The demo runs TurnCrate’s Go search and verification code in your browser with three synthetic sessions. It has no access to your Codex folder.
 
 ## Start with a scan
 
@@ -30,7 +38,7 @@ $logs = "$HOME\.claude\projects"
 .\turncrate.exe scan -report usage.html "$logs"
 ```
 
-Open `usage.html` in a browser. The scan compresses into a byte counter, so it can take time on a large folder. It writes only the requested report. Skip `-report` for terminal output alone. To try the UI without touching your logs, run `./turncrate demo -report sample.html`.
+Open `usage.html` in a browser. [Preview a sample report](docs/preview.png). The scan compresses into a byte counter, so it can take time on a large folder. It writes only the requested report. Skip `-report` for terminal output alone. To try the UI without touching your logs, run `./turncrate demo -report sample.html`.
 
 ## Back up and find an old conversation
 
@@ -71,7 +79,7 @@ Here are four synthetic workloads measured on Windows with v0.1.1. The first thr
 | Tiny text messages | 590 | **594** | 1,616 | Match |
 | Paired 4 KiB fields in one log | 236,978,176 | 90,811,316 | **90,228,217** | Match |
 
-The first case deliberately favors deduplication. Real screenshots often differ. For small, text-only backups a plain ZIP may be simpler and smaller. Run `scan` on your own data before deciding. The screenshot above uses illustrative data separate from this benchmark.
+The first case deliberately favors deduplication. Real screenshots often differ. For small, text-only backups a plain ZIP may be simpler and smaller. Run `scan` on your own data before deciding. The interactive demo and sample report use separate synthetic data.
 
 **What if the same tool output appears twice in a message?** In the last case, each record pairs two copies of a random 4 KiB value. These are below the 8 KiB threshold for separating long strings. Deflate can still compress nearby repeats. Switching from its fastest setting in v0.1.0 to level 3 in v0.1.1 took this archive from 158.1 MiB to 86.0 MiB, with more CPU work. The report counts this saving under compression.
 

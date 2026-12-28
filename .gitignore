@@ -4,8 +4,12 @@
 *.test
 *.html
 !report.html
+!web/index.html
+/web/*.wasm
+/web/wasm_exec.js
 *.out
 .DS_Store
 /dist/
 *.jsonl
 *.partial
+__pycache__/
