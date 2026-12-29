@@ -109,4 +109,4 @@ To reproduce the 226 MiB case, run `python3 tools/paired_fields.py ./turncrate` 
 
 [Report a bug](https://github.com/libi-dev/turncrate/issues) with your OS, version and a synthetic example. Please leave real session data out of issues. If TurnCrate helps you keep a conversation you care about, a GitHub star helps others find it.
 
-[MIT license](LICENSE) · Built with help from OpenAI Codex.
+[MIT license](LICENSE)
