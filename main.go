@@ -15,21 +15,23 @@ import (
 	"time"
 )
 
-const version = "0.1.1"
+const version = "0.2.0"
 const usage = `TurnCrate ` + version + `   •   Local archives for AI coding sessions
 
   turncrate scan    [-all] [-json] [-report FILE.html] FOLDER
-  turncrate pack    [-all] [-json] [-report FILE.html] -out FILE.zip FOLDER
-  turncrate verify  [-against FOLDER] FILE.zip
+  turncrate pack    [-progress] [-all] [-json] [-report FILE.html] -out FILE.zip FOLDER
+  turncrate verify  [-progress] [-against FOLDER] FILE.zip
   turncrate list    [-json] FILE.zip
-  turncrate find    -text LITERAL FILE.zip
-  turncrate restore [-file RELATIVE/PATH] -to NEW_FOLDER FILE.zip
+  turncrate projects [-progress] FILE.zip
+  turncrate find    [-progress] [-project DIR|unknown] -text LITERAL FILE.zip
+  turncrate restore [-progress] [-file RELATIVE/PATH] -to NEW_FOLDER FILE.zip
   turncrate demo    -report FILE.html
 
 Scan measures a real compression pass without writing an archive.
 Pack writes a new TurnCrate ZIP and verifies its contents before success.
 The default selection is *.jsonl under FOLDER. Use -all only for a
 dedicated session folder. Archives are private, unencrypted copies.
+Use -progress for file and byte counters on stderr during verification.
 Place flags before the source. Existing destinations are refused.`
 
 func human(n int64) string {
@@ -74,6 +76,17 @@ func progress(done, total int) {
 	}
 }
 
+func verificationPrinter(w io.Writer) observer {
+	var last time.Time
+	return func(v verification) {
+		if v.Files < v.TotalFiles && time.Since(last) < 150*time.Millisecond {
+			return
+		}
+		last = time.Now()
+		fmt.Fprintf(w, "Verified %d/%d files  %d/%d bytes\n", v.Files, v.TotalFiles, v.Bytes, v.TotalBytes)
+	}
+}
+
 func run(args []string, w io.Writer) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
 		fmt.Fprintln(w, usage)
@@ -86,7 +99,12 @@ func run(args []string, w io.Writer) error {
 	op := args[0]
 	set := flag.NewFlagSet(op, flag.ContinueOnError)
 	set.SetOutput(w)
-	var all, machine bool
+	var all, machine, monitor bool
+	var project string
+	switch op {
+	case "pack", "find", "verify", "restore", "projects":
+		set.BoolVar(&monitor, "progress", false, "report verification progress on stderr")
+	}
 	var report, out, against, to, only, query string
 	switch op {
 	case "scan", "pack", "demo":
@@ -100,7 +118,15 @@ func run(args []string, w io.Writer) error {
 		}
 	case "list":
 		set.BoolVar(&machine, "json", false, "print files as JSON")
+	case "projects":
 	case "find":
+		set.Func("project", "exact recorded working directory or unknown", func(s string) error {
+			if strings.TrimSpace(s) == "" {
+				return errors.New("project cannot be empty")
+			}
+			project = s
+			return nil
+		})
 		set.StringVar(&query, "text", "", "exact, case-sensitive string in an archived path or its contents")
 	case "restore":
 		set.StringVar(&to, "to", "", "new output directory")
@@ -126,6 +152,10 @@ func run(args []string, w io.Writer) error {
 		return errors.New("expected one source path after all flags. See turncrate help")
 	}
 	src := set.Arg(0)
+	var observe observer
+	if monitor {
+		observe = verificationPrinter(os.Stderr)
+	}
 	if op == "scan" || op == "pack" {
 		if report != "" {
 			if !strings.HasSuffix(strings.ToLower(report), ".html") {
@@ -142,7 +172,7 @@ func run(args []string, w io.Writer) error {
 		if op == "pack" && !machine {
 			cb = progress
 		}
-		m, n, err := create(src, out, all, cb)
+		m, n, err := createWithProgress(src, out, all, cb, observe)
 		if err != nil {
 			return err
 		}
@@ -162,9 +192,12 @@ func run(args []string, w io.Writer) error {
 		return err
 	}
 	defer a.close()
+	a.observe = observe
 	switch op {
+	case "projects":
+		return a.projects(w)
 	case "find":
-		return a.find(query, w)
+		return a.find(query, project, w)
 	case "list":
 		if machine {
 			files := append([]entry(nil), a.m.Files...)

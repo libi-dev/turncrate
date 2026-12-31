@@ -48,3 +48,18 @@ An archive supports up to 512 GiB of selected data, 100,000 files, 720,000 block
 Names must be portable UTF-8 paths of up to 4,096 bytes with components up to 255 bytes. Reserved Windows names, control characters, unsafe path components and case-insensitive file collisions are rejected. The destination filesystem may impose additional limits. Choose a new output on a trusted local filesystem with room for the full restore.
 
 TurnCrate compares file identities, sizes, modification times and file lists during packing. These checks cannot make a live folder an atomic snapshot. Stop writers before scanning or packing. A failed restore may leave an incomplete new directory. Use a fresh destination for a retry. When moving archives between machines, run `verify` on the copy.
+
+## Project metadata
+
+Project filtering reads records during verification. It adds no index or new fields to the archive. The archived filename and the directory where you run TurnCrate play no role in identifying the project.
+
+| Transcript | Recorded directory |
+| --- | --- |
+| Codex CLI | `payload.cwd` on a `session_meta` record |
+| Claude Code | Top-level `cwd` on a `user`, `assistant`, `system` or `progress` record |
+
+Comparison is exact and case-sensitive, including separators and trailing slashes. `unknown` is reserved for files with no usable recorded directory or conflicting directories. Each file belongs to one group, even if it contains multiple sessions. Directory strings are labels only. TurnCrate never opens them.
+
+To bound memory, the metadata reader skips malformed JSON, lines larger than 1 MiB and directory values over 4,096 bytes, blank values or values with control characters. A later readable record can still supply a directory. Literal search and digest verification still cover the full file. Use an unfiltered search when working with another log format.
+
+The progress counter counts each verified block at its logical size, including repeated references. The final block of a file counts only once the whole-file digest matches. The file total includes empty files. For `pack` and `restore`, the counters measure the archive verification phase. For `verify -against`, the source comparison follows that phase.

@@ -29,16 +29,25 @@ func (s *matcher) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-func (a *archive) find(text string, w io.Writer) error {
+func (a *archive) find(text, project string, w io.Writer) error {
 	if len(text) == 0 || len(text) > 8192 {
 		return errors.New("supply -text with 1 to 8192 bytes")
 	}
 	var hits []string
-	buf := new(bytes.Buffer)
+	check := a.verifier()
+	var reader projectReader
 	for _, e := range a.m.Files {
 		m := matcher{pattern: []byte(text), found: strings.Contains(e.Path, text)}
-		if err := a.copyFile(e, &m, buf); err != nil {
+		var dst io.Writer = &m
+		if project != "" {
+			reader.cwd = ""
+			dst = io.MultiWriter(&m, &reader)
+		}
+		if err := check(e, dst); err != nil {
 			return err
+		}
+		if project != "" && reader.project() != project {
+			continue
 		}
 		if m.found {
 			hits = append(hits, e.Path)

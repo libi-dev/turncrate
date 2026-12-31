@@ -171,6 +171,10 @@ func build(root *os.Root, all bool, out io.Writer, progress func(int, int)) (*ma
 }
 
 func create(source, output string, all bool, progress func(int, int)) (*manifest, int64, error) {
+	return createWithProgress(source, output, all, progress, nil)
+}
+
+func createWithProgress(source, output string, all bool, progress func(int, int), observe observer) (*manifest, int64, error) {
 	st, err := os.Lstat(source)
 	if err != nil {
 		return nil, 0, err
@@ -238,6 +242,7 @@ func create(source, output string, all bool, progress func(int, int)) (*manifest
 			return nil, 0, errors.New("manifest differs from input")
 		}
 	}
+	a.observe = observe
 	if err = a.verify(); err != nil {
 		return nil, 0, err
 	}

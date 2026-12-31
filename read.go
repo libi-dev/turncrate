@@ -15,10 +15,11 @@ import (
 )
 
 type archive struct {
-	reader *zip.ReadCloser
-	size   int64
-	m      manifest
-	blocks map[string]*zip.File
+	observe observer
+	reader  *zip.ReadCloser
+	size    int64
+	m       manifest
+	blocks  map[string]*zip.File
 }
 
 func (a *archive) close() { a.reader.Close() }
@@ -171,9 +172,9 @@ func (a *archive) copyFile(e entry, dst io.Writer, buf *bytes.Buffer) error {
 }
 
 func (a *archive) verify() error {
-	buf := new(bytes.Buffer)
+	check := a.verifier()
 	for _, e := range a.m.Files {
-		if err := a.copyFile(e, io.Discard, buf); err != nil {
+		if err := check(e, io.Discard); err != nil {
 			return err
 		}
 	}

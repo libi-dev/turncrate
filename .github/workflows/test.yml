@@ -2,6 +2,7 @@ name: Test
 on:
   push:
     branches: ['**']
+    tags: ['v*']
   pull_request:
 permissions:
   contents: read
@@ -28,4 +29,6 @@ jobs:
         run: |
           python3 tools/codex_demo.py ./turncrate --write web/codex-demo.zip
           GOOS=js GOARCH=wasm go build -trimpath -o web/turncrate.wasm .
+          cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
+          node tools/wasm_test.cjs
           python3 tools/benchmark.py ./turncrate

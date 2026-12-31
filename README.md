@@ -1,20 +1,29 @@
 # TurnCrate
 
-**Search your Codex CLI and Claude Code backups by phrase or session ID. Restore just the transcript you need.**
+**Search your Codex CLI and Claude Code backups by project, phrase or session ID. Restore just the transcript you need.**
 
 When a coding agent saves the same screenshot in a log over and over, a single session can outgrow the project. TurnCrate measures what a backup would take, stores identical blocks once across files and checks every restored byte. One offline CLI. No account, telemetry or runtime dependencies.
 
 [**Download the CLI**](https://github.com/libi-dev/turncrate/releases/latest) · [Codex CLI tutorial](docs/codex-cli.md) · [Offline sample report](https://github.com/libi-dev/turncrate/releases/latest/download/turncrate-demo.html) · [Benchmarks](#when-does-it-help) · [Archive format](docs/format.md)
 
-## Try it with Codex CLI
+## Search by project in v0.2.0
 
-You remember fixing HTTP 429 responses, but the filenames only give you dates and IDs. Search for `Retry-After` to pick one session out of three, then download the verified JSONL file.
+Three sessions mention `HTTP 429`. Only one belongs to `/work/api`. [Try all three in your browser](https://libi-dev.github.io/turncrate/codex/) or [download the sample archive](https://libi-dev.github.io/turncrate/codex/codex-demo.zip) and leave it zipped.
 
-[**Try the interactive demo →**](https://libi-dev.github.io/turncrate/codex/) · [Follow the terminal walkthrough](docs/codex-cli.md)
+```sh
+./turncrate projects codex-demo.zip
+./turncrate find -progress -project "/work/api" -text "HTTP 429" codex-demo.zip
+```
 
-[![Interactive Codex CLI demo showing a search for Retry-After and the matching transcript](docs/codex-preview.png)](https://libi-dev.github.io/turncrate/codex/)
+The search returns the April 9 session where the fix used `Retry-After`. Switch to `-project unknown` to find the April 10 session with no recorded directory. Omit `-project` to search all three. On Windows, use `.\turncrate.exe` in place of `./turncrate`.
 
-The demo runs TurnCrate’s Go search and verification code in your browser with three synthetic sessions. It has no access to your Codex folder.
+[![TurnCrate filtering three HTTP 429 sessions by project and verifying all three before download](docs/codex-preview.png)](https://libi-dev.github.io/turncrate/codex/)
+
+**How filtering works.** `projects` prints a file count and the exact working directory recorded in each group. Use that spelling, including case and separators. Two worktrees with different directories stay separate. TurnCrate reads metadata from existing backups, so there's no need to repack. [Supported records and limits](docs/format.md#project-metadata) · [Codex CLI tutorial](docs/codex-cli.md)
+
+**What progress means.** Add `-progress` to `projects`, `find`, `verify`, `pack` or `restore` to see verified files and logical bytes on stderr. Each search checks the entire archive, including files outside the filter. Matching paths appear on stdout only after every file passes. In the browser, downloads stay unavailable until the checks finish.
+
+**Backups are unencrypted.** Keep archives, reports and project paths private. The demo runs locally on three synthetic transcripts.
 
 ## Start with a scan
 

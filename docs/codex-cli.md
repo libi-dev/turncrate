@@ -8,12 +8,14 @@ The example uses three fictional, abbreviated Codex CLI transcripts. You can com
 
 ## Try the three-session archive
 
-Open the [browser demo](https://libi-dev.github.io/turncrate/codex/) and try these queries.
+Open the [browser demo](https://libi-dev.github.io/turncrate/codex/). The first search is scoped to `/work/api`. Keep `HTTP 429` in the search box and switch to `/work/store` and **Unknown project**. The answer changes each time, while the counter still shows all three files verified.
+
+Choose **All projects** for these queries.
 
 | Search | Expected result | Why |
 | --- | --- | --- |
 | `rollout` | All three files | It appears in each filename. |
-| `429` | April 9 only | The user mentioned the status code. |
+| `HTTP 429` | All three files | Two projects and one session with no recorded directory share this error. |
 | `Retry-After` | April 9 only | Codex mentioned the header in its answer. |
 | `retry-after` | No matches | Search is literal and case-sensitive. |
 
@@ -44,6 +46,20 @@ Both examples print the same two lines.
 Verified all 3 archived files.
 2026/04/09/rollout-2026-04-09T10-00-00-019d60a0-0000-7000-8000-000000000002.jsonl
 ```
+
+### Find the same session by project
+
+With v0.2.0 or later, you can find the right conversation even if you only remember the error and the project. On Windows substitute `.\turncrate.exe` for `./turncrate`.
+
+```sh
+./turncrate projects codex-demo.zip
+./turncrate find -project "/work/api" -text "HTTP 429" -progress codex-demo.zip
+./turncrate find -project unknown -text "HTTP 429" codex-demo.zip
+```
+
+`projects` lists one file each for `/work/api`, `/work/store` and `unknown`. The first search returns April 9. The second returns April 10. The counter goes to stderr, keeping stdout usable as a path. A damaged file in any group stops the search before it prints matches.
+
+Use the exact directory recorded by the session, even when restoring on another machine. [See how TurnCrate reads project metadata](format.md#project-metadata).
 
 ### Restore and inspect the match
 
@@ -120,4 +136,4 @@ cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" web/
 python3 -m http.server 8000 --bind 127.0.0.1 --directory web
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). The hosted page also includes the site logo and preview image. When redistributing the Go runtime, include its [license](https://go.dev/LICENSE).
+Open [localhost:8000](http://127.0.0.1:8000). Run `node tools/wasm_test.cjs` with Node.js 20+ to check the browser entry points. For a full browser test with Chrome and Python Playwright installed, run `python3 tools/browser_demo.py ./turncrate` after building the demo. When redistributing the Go runtime, include its [license](https://go.dev/LICENSE).

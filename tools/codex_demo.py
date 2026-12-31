@@ -8,9 +8,9 @@ import subprocess
 import tempfile
 
 CASES = [
-    ("08", "How can we stop a double submit?", "Disable the submit button while a payment is pending."),
+    ("08", "HTTP 429 on a double submit. How can we prevent it?", "Disable the submit button while a payment is pending."),
     ("09", "Why do we keep getting HTTP 429?", "Honor Retry-After before sending another request."),
-    ("10", "Can a webhook deliver the same event twice?", "Store the event ID before acknowledging the webhook."),
+    ("10", "HTTP 429 on webhook retries. Can the same event arrive twice?", "Store the event ID before acknowledging the webhook."),
 ]
 
 
@@ -25,6 +25,8 @@ def populate(folder):
             ("event_msg", {"type": "user_message", "message": prompt}),
             ("event_msg", {"type": "agent_message", "message": answer}),
         ]
+        if number < 3:
+            records[0][1]["cwd"] = ("/work/store", "/work/api")[number - 1]
         lines = [json.dumps({"timestamp": f"{date}T10:00:0{i}.000Z", "type": kind, "payload": data})
                  for i, (kind, data) in enumerate(records)]
         path.write_bytes(("\n".join(lines) + "\n").encode())
@@ -45,6 +47,13 @@ def demo(binary, output):
         if (hits != target or cli("find", "-text", "retry-after", archive)
                 or len(cli("find", "-text", "event_msg", archive).splitlines()) != 3):
             raise RuntimeError("Unexpected search results")
+        for project, day in [("/work/store", "08"), ("/work/api", "09"), ("unknown", "10")]:
+            command = [str(binary), "find", "-progress", "-text", "HTTP 429", "-project", project, str(archive)]
+            result = subprocess.run(command, text=True, capture_output=True, check=True)
+            expected = next((logs / "2026/04" / day).glob("*.jsonl")).relative_to(logs).as_posix()
+            size = sum(f.stat().st_size for f in logs.rglob("*.jsonl"))
+            if result.stdout.strip() != expected or f"Verified 3/3 files  {size}/{size} bytes" not in result.stderr:
+                raise RuntimeError("Project search or verification progress differs")
         cli("restore", "-file", hits, "-to", restored, archive)
         if (list(restored.rglob("*.jsonl")) != [restored / target]
                 or (restored / target).read_bytes() != (logs / target).read_bytes()):

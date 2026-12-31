@@ -21,14 +21,24 @@ func main() {
 	if err := a.validate(zr.File); err != nil {
 		panic(err)
 	}
+	var verified bool
 	js.Global().Set("turncrateFind", js.FuncOf(func(_ js.Value, args []js.Value) any {
 		var paths strings.Builder
-		if err := a.find(args[0].String(), &paths); err != nil {
+		verified = false
+		a.observe = func(v verification) {
+			args[2].Invoke(v.Files, v.TotalFiles, v.Bytes, v.TotalBytes)
+		}
+		defer func() { a.observe = nil }()
+		if err := a.find(args[0].String(), args[1].String(), &paths); err != nil {
 			return map[string]any{"error": err.Error()}
 		}
+		verified = true
 		return map[string]any{"paths": paths.String()}
 	}))
 	js.Global().Set("turncrateExtract", js.FuncOf(func(_ js.Value, args []js.Value) any {
+		if !verified {
+			return map[string]any{"error": "Verify the archive first"}
+		}
 		for _, file := range a.m.Files {
 			if file.Path != args[0].String() {
 				continue
