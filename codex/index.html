@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Find a Codex CLI session by a phrase · TurnCrate</title>
-<meta name="description" content="Search a real TurnCrate archive of three fictional Codex CLI sessions. Recover a single transcript and verify its bytes, right in your browser.">
+<title>Search Codex CLI sessions by project · TurnCrate</title>
+<meta name="description" content="Filter by project and search a real TurnCrate archive of three fictional Codex CLI sessions. Recover a single transcript and verify its bytes, right in your browser.">
 <meta property="og:image" content="https://libi-dev.github.io/turncrate/codex/preview.png">
 <meta name="theme-color" content="#102f39">
-<link rel="icon" href="../mark.svg">
+<link rel="icon" href="mark.svg">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#102f39;--muted:#48666b;--green:#00695e;--line:#ccdeda;--mint:#84edcb;--mono:Consolas,"Liberation Mono",monospace}
@@ -23,17 +23,25 @@ nav a,.button{text-decoration:none}
 a:hover{text-decoration:underline}
 .button,button{font:inherit;font-weight:650;color:var(--ink);background:none;border:1px solid var(--line);border-radius:9px;padding:9px 15px;cursor:pointer}
 button:hover,.button:hover{border-color:var(--green)}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #418ed8;outline-offset:3px}
-header{margin:40px 0 28px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #418ed8;outline-offset:3px}
+header{margin:26px 0 22px}
 .label{font:700 13px/1.5 var(--mono);letter-spacing:1.3px;text-transform:uppercase;color:var(--green)}
 h1{font-size:clamp(36px,5.1vw,60px);letter-spacing:-.055em;line-height:1.08;margin:10px 0 13px}
 p{color:var(--muted);margin:0}header p{font-size:19px}
 .desk{display:grid;grid-template-columns:44% 56%;background:white;border-radius:20px;box-shadow:0 10px 36px #1739310c;overflow:hidden;border:1px solid var(--line)}
-section{padding:30px;min-width:0}h2,label{font-size:19px;font-weight:700;letter-spacing:-.45px;margin:0}
-input{display:block;width:100%;border:1px solid #8bb4ac;border-radius:10px;padding:13px 14px;font:18px var(--mono);color:var(--ink);background:#f7fbfa;margin:12px 0}
+section{padding:24px;min-width:0}h2,label{font-size:17px;font-weight:700;letter-spacing:-.35px;margin:0}
+input,select{display:block;width:100%;border:1px solid #8bb4ac;border-radius:10px;padding:10px 12px;font:17px var(--mono);color:var(--ink);background:#f7fbfa;margin:6px 0 12px}
 .chips{gap:6px}.chips button{font:14px var(--mono);padding:6px 9px}
 .chips button[aria-pressed=true],#results button[aria-pressed=true]{background:#e0f7ee;border-color:#239a81;color:#005b4b}
-#status{font-size:14px;margin:22px 0 10px}
+#status{font-size:14px;margin:14px 0 6px}
+#progress{font:13px/1.6 var(--mono);color:var(--mint)}
+progress{display:block;width:100%;height:6px;border:0;margin:6px 0 18px;accent-color:var(--mint);border-radius:5px;overflow:hidden;background:#426167}
+progress::-webkit-progress-bar{background:#426167}
+progress::-webkit-progress-value{background:var(--mint)}
+#project-note{font:14px var(--mono);color:#b0ced1;margin:6px 0 0}
+#privacy{margin:16px 0;color:var(--muted);font-size:14px}
+#query{margin-bottom:9px}
+#turns{overflow-wrap:anywhere}
 #results button{display:block;width:100%;text-align:left;margin-top:6px;overflow-wrap:anywhere;padding:12px}
 #results small{display:block;font:12px/1.4 var(--mono);margin-top:4px;color:var(--muted)}
 .dark{background:var(--ink);color:white;display:flex;flex-direction:column}
@@ -55,41 +63,55 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
-<nav><a class="brand" href="../"><img src="../mark.svg" alt="" width="34" height="34">TurnCrate</a>
+<nav><a class="brand" href="https://libi-dev.github.io/turncrate/"><img src="mark.svg" alt="" width="34" height="34">TurnCrate</a>
 <div class="links"><a href="https://github.com/libi-dev/turncrate/blob/main/docs/codex-cli.md">Tutorial</a>
 <a class="button" href="https://github.com/libi-dev/turncrate">GitHub ↗</a></div></nav>
 <main>
 <header><div class="label">Codex CLI / Interactive demo</div>
-<h1>Which session fixed the 429?</h1>
-<p>Search three fictional transcripts by a phrase you remember. Save just the matching file.</p></header>
+<h1>Same error. Which project?</h1>
+<p>Three sessions mention HTTP 429. Switch projects to find the fix that used the Retry-After header.</p></header>
 <div class="desk">
 <section>
+<label for="project">Recorded project</label>
+<select id="project" disabled>
+<option value="">All projects</option>
+<option value="/work/api" selected>/work/api</option>
+<option value="/work/store">/work/store</option>
+<option value="unknown">Unknown project</option>
+</select>
 <label for="query">Search the archive</label>
-<input id="query" value="Retry-After" maxlength="200" autocomplete="off" spellcheck="false" disabled>
-<div class="chips"><button>429</button><button>webhook</button><button>double submit</button><button>rollout</button></div>
+<input id="query" value="HTTP 429" maxlength="200" autocomplete="off" spellcheck="false" disabled>
+<div class="chips"><button>HTTP 429</button><button>Retry-After</button><button>rollout</button></div>
 <p id="status" role="status">Loading the Go search engine…</p>
 <noscript>Enable JavaScript for browser search or use the CLI tutorial.</noscript>
 <div id="results"></div>
 </section>
 <section class="dark" aria-label="Verified transcript">
+<div id="progress" role="status">Waiting for archive</div>
+<progress id="meter" aria-label="Archive verification" max="1" value="0"></progress>
 <div class="heading"><h2 id="title">Session preview</h2><span class="label" id="verified"></span></div>
+<div id="project-note"></div>
 <div id="turns" aria-live="polite"></div>
 <div class="stats" hidden id="stats"><small id="digest"></small><a id="download">Save JSONL ↓</a></div>
 </section>
 </div>
+<p id="privacy">This demo uses fictional data. <strong>Real backups are unencrypted.</strong> Keep archives and project paths private.</p>
 <details><summary>Run the same search in your terminal</summary>
-<p>Download the <a href="https://github.com/libi-dev/turncrate/releases/latest">CLI</a> and <a download href="codex-demo.zip">codex-demo.zip</a> into one folder. Leave the archive zipped. On Windows use <code>.\turncrate.exe</code>.</p>
+<p>Download the <a href="https://github.com/libi-dev/turncrate/releases/latest">CLI</a> and <a download href="codex-demo.zip?v=020">codex-demo.zip</a> into one folder. Leave the archive zipped. On Windows use <code>.\turncrate.exe</code>.</p>
 <pre><code id="commands"></code></pre></details>
 </main>
 <footer><span>Runs locally in WebAssembly. Only the sample archive is loaded.</span>
 <a href="https://github.com/libi-dev/turncrate/blob/main/docs/codex-cli.md#back-up-your-own-codex-cli-sessions">Back up your own sessions →</a></footer>
-<script src="wasm_exec.js"></script>
+<script src="wasm_exec.js?v=020"></script>
 <script>
 const el=id=>document.getElementById(id), input=el("query");
+const project=el("project");
 let objectURL;
 function clearPreview(){
   if(objectURL) URL.revokeObjectURL(objectURL);
   el("stats").hidden=true;
+  el("download").removeAttribute("href");
+  el("project-note").textContent="";
   el("verified").textContent="";
   el("title").textContent="Session preview";
   el("turns").replaceChildren();
@@ -103,6 +125,7 @@ function preview(path){
   el("verified").textContent="✓ SHA-256 verified";
   for(const line of file.text.trimEnd().split("\n")){
     const {type,payload}=JSON.parse(line);
+    if(type==="session_meta") el("project-note").textContent=payload.cwd||"Unknown project";
     if(type!=="event_msg") continue;
     const role=document.createElement("small"),msg=document.createElement("p");
     role.textContent=payload.type==="user_message"?"You":"Codex";
@@ -127,10 +150,22 @@ function search(){
   el("results").replaceChildren();
   const term=input.value;
   for(const chip of document.querySelectorAll(".chips button"))chip.setAttribute("aria-pressed",chip.textContent===term);
-  const result=term?turncrateFind(term):{paths:""};
+  const meter=el("meter");
+  meter.value=0;
+  el("progress").textContent=term?"Verifying archive…":"Waiting for a search";
+  function progress(files,total,bytes,size){
+    meter.max=size||1;
+    meter.value=bytes;
+    el("progress").textContent=files+"/"+total+" files · "+bytes+"/"+size+" bytes verified";
+  }
+  const result=term?turncrateFind(term,project.value,progress):{paths:""};
+  if(result.error) el("progress").textContent="Verification incomplete";
+  const filter=project.value?" -project "+project.value:"";
+  const literal=term && /^[a-zA-Z0-9 ._/-]+$/.test(term)?term:"HTTP 429";
+  el("commands").textContent='./turncrate projects codex-demo.zip\n./turncrate find -progress'+filter+' -text "'+literal+'" codex-demo.zip';
   const paths=(result.paths||"").split("\n").filter(Boolean);
-  el("status").textContent=result.error||(!term?"Enter a phrase or choose an example.":paths.length+" of 3 files matched · Case-sensitive");
-  if(!paths.length) el("turns").textContent="Try 429 or rollout. Matching includes paths and raw JSONL.";
+  el("status").textContent=result.error||(!term?"Enter a phrase or choose an example.":paths.length+(paths.length===1?" match":" matches")+" · Case-sensitive");
+  if(!paths.length) el("turns").textContent="Try All projects or search for HTTP 429. Matching includes paths and raw JSONL.";
   for(const path of paths){
     const row=document.createElement("button"),name=document.createElement("small");
     name.textContent=path.split("/").pop();
@@ -143,16 +178,18 @@ function search(){
 }
 async function start(){
   const go=new Go();
-  const response=await fetch("turncrate.wasm");
+  const response=await fetch("turncrate.wasm?v=020");
   if(!response.ok)throw Error("Download failed");
   const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),go.importObject);
   go.run(instance);
   search();
   input.disabled=false;
   input.oninput=search;
+  project.disabled=false;
+  project.onchange=search;
   for(const chip of document.querySelectorAll(".chips button"))chip.onclick=()=>{input.value=chip.textContent;search()};
 }
-el("commands").textContent='./turncrate verify codex-demo.zip\n./turncrate find -text "Retry-After" codex-demo.zip';
+
 start().catch(()=>{el("status").textContent="Unable to load the demo. Try the terminal steps below."});
 </script>
 </body>
