@@ -6,7 +6,7 @@ When a coding agent saves the same screenshot in a log over and over, a single s
 
 [**Download the CLI**](https://github.com/libi-dev/turncrate/releases/latest) · [Codex CLI tutorial](docs/codex-cli.md) · [Offline sample report](https://github.com/libi-dev/turncrate/releases/latest/download/turncrate-demo.html) · [Benchmarks](#when-does-it-help) · [Archive format](docs/format.md)
 
-[![Featured on DevShelf](https://img.shields.io/badge/Featured%20on-DevShelf-blueviolet?style=flat-square&logo=googlechrome&logoColor=white)](https://devshelf.ritualdev.in/) [![GitGem](https://gitgem.org/api/badge/github/libi-dev/turncrate.svg)](https://gitgem.org/github/libi-dev/turncrate)
+[![Featured on DevShelf](https://img.shields.io/badge/Featured%20on-DevShelf-blueviolet?style=flat-square&logo=googlechrome&logoColor=white)](https://devshelf.ritualdev.in/)
 
 ## Search by project in v0.2.0
 
