@@ -6,6 +6,8 @@ When a coding agent saves the same screenshot in a log over and over, a single s
 
 [**Download the CLI**](https://github.com/libi-dev/turncrate/releases/latest) · [Codex CLI tutorial](docs/codex-cli.md) · [Offline sample report](https://github.com/libi-dev/turncrate/releases/latest/download/turncrate-demo.html) · [Benchmarks](#when-does-it-help) · [Archive format](docs/format.md)
 
+[![Featured on DevShelf](https://img.shields.io/badge/Featured%20on-DevShelf-blueviolet?style=flat-square&logo=googlechrome&logoColor=white)](https://devshelf.ritualdev.in/)
+
 ## Search by project in v0.2.0
 
 Three sessions mention `HTTP 429`. Only one belongs to `/work/api`. [Try all three in your browser](https://libi-dev.github.io/turncrate/codex/) or [download the sample archive](https://libi-dev.github.io/turncrate/codex/codex-demo.zip) and leave it zipped.
